@@ -11,7 +11,7 @@ Eier: Sebastian, som setter retning og mål, men har lite teknisk erfaring. Han 
 ## Status nå
 - **Appen virker og er ute:** https://6rhmydt5yb-hash.github.io/klarsyn/ (GitHub Pages fra `main`, rotmappen). Hver endring som lagres på `main` ligger ute etter omtrent et minutt.
 - **Mobiltest 20. des.:** Sebastian syntes appen ikke var gripende, og at det føltes som et tiltak å begynne å lese. Han ville ha det mer visuelt. Etter en skisse med fem varianter valgte han **A (fullskjerm-foto) med C (stort tall) som reserve.**
-- **Versjon 3 er bygget** på grenen `claude/vigilant-lovelace-mhvt0l`, men **ikke lagt på `main`** og dermed ikke publisert. Den inneholder bilder, svaret først og streak-rad.
+- **Versjon 3 er publisert:** den ble lagt på `main` 20. desember med Sebastians godkjenning og inneholder bilder, svaret først og streak-rad. Mappen `skisse/` med den første skissen fulgte med.
 - **Sist testet:** 20. desember, med `node test/smoke.js`, med falsk Gemini og falsk Wikipedia. Ingen feil, og all tekst får plass. Jeg tok også skjermbilder med ekte Wikimedia-bilder.
 - **Ikke testet:**
   - ekte kall til Wikipedia, som er sperret fra skyøkten
@@ -82,6 +82,5 @@ Alt ligger i `index.html`: HTML, CSS og JavaScript i én fil, uten rammeverk og 
 - **Spør før:** nye kostnader, publisering til nye steder, sletting, eller å bytte bort Gemini.
 
 ## Neste tillatte handling
-1. Når Sebastian godkjenner det, flettes grenen inn i `main` og publiseres.
-2. Sebastian tester på mobilen. Viktigste spørsmål: får han lyst til å scrolle, og hvor ofte mangler kortene bilde?
-3. Deretter bygges vanskeligere quiz og lydeffekter. Hvis det fortsatt føles tungt, vurderes variant D (stories).
+1. Sebastian tester på mobilen. Viktigste spørsmål: får han lyst til å scrolle, og hvor ofte mangler kortene bilde?
+2. Deretter bygges vanskeligere quiz og lydeffekter. Hvis det fortsatt føles tungt, vurderes variant D (stories).

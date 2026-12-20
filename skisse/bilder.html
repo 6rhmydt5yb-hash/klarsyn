@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klarsyn – skisse: bilder og svar først</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a09; --ink:#f3efe7; --ink-2:#cfc9bd; --muted:#8f897e;
+  --line-2:rgba(243,239,231,.16); --gold:#e8c27a; --good:#8fd6a6; --bad:#f0907f;
+  --serif:'Instrument Serif', Georgia, serif;
+  --sans:'Geist', system-ui, -apple-system, sans-serif;
+  --mono:'Geist Mono', ui-monospace, Menlo, monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+.note{max-width:440px;margin:0 auto;padding:22px 20px 6px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.note .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+
+.feed{max-width:440px;margin:0 auto;padding:12px 14px 60px;display:grid;gap:22px}
+
+.card{position:relative;aspect-ratio:4/5;perspective:1400px}
+.inner{position:absolute;inset:0;transition:transform .7s var(--ease);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#141210}
+.back{transform:rotateY(180deg)}
+
+/* Bildet */
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.04);transition:opacity .6s}
+.photo.fallback{background:linear-gradient(150deg,var(--a),var(--b))}
+.front .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.25) 50%,rgba(8,7,6,.94) 82%)}
+
+.chip{position:absolute;top:14px;left:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line-2)}
+.credit{position:absolute;top:16px;right:14px;font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.6)}
+
+.front .bottom{position:absolute;left:0;right:0;bottom:0;padding:18px 18px 18px}
+.kind{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.q{font-family:var(--serif);font-size:30px;line-height:1.08;margin:0 0 14px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid var(--line-2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:left;font-size:15px;font-weight:500}
+.opts.two .opt{text-align:center}
+.opt.right{background:rgba(143,214,166,.25);border-color:var(--good)}
+.opt.wrong{background:rgba(240,144,127,.25);border-color:var(--bad)}
+
+/* Baksiden: svaret først */
+.back .strip{position:absolute;left:0;right:0;top:0;height:38%}
+.back .strip .photo{transform:none}
+.back .strip::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,0) 40%,#141210 100%)}
+.back .content{position:absolute;left:0;right:0;bottom:0;top:30%;padding:0 20px 16px;display:flex;flex-direction:column}
+.verdict{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+.answer{font-family:var(--serif);font-size:32px;line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.answer em{color:var(--gold);font-style:italic}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.38;color:var(--ink-2)}
+.lines li{padding-left:16px;position:relative}
+.lines li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.spacer{flex:1}
+.row{display:flex;gap:8px;align-items:center}
+.more{flex:1;padding:11px 14px;border-radius:14px;border:1px dashed var(--line-2);font-size:14px;color:var(--ink-2);text-align:left}
+.learn{padding:11px 16px;border-radius:14px;background:var(--gold);color:#1b1408;font-weight:600;font-size:14px}
+.fact{position:absolute;left:12px;right:12px;bottom:12px;padding:16px;border-radius:16px;background:#221e1a;border:1px solid var(--line-2);font-size:14.5px;line-height:1.42;transform:translateY(120%);transition:transform .45s var(--ease)}
+.fact.open{transform:none}
+.fact .kind{margin-bottom:6px}
+
+.pill{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;font-family:var(--serif);font-size:44px;padding:6px 22px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);pointer-events:none;transition:all .35s var(--ease);z-index:5}
+.pill.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.legend{max-width:440px;margin:0 auto;padding:0 20px 40px;font-size:13px;line-height:1.5;color:var(--muted)}
+.legend li{margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<div class="note">
+  <div class="tag">Skisse · ikke en del av appen</div>
+  <p><b>Prøv selv:</b> trykk på et svar. Da hører du en lyd, kortet snur seg, og svaret kommer først. Trykk på «Visste du at?» for å se det siste faktumet.</p>
+  <p>Bildene hentes direkte fra norsk Wikipedia, slik den ekte appen ville gjort det. Hvis et bilde mangler, ser du fargen for temaet i stedet.</p>
+</div>
+
+<div class="feed" id="feed"></div>
+
+<ul class="legend">
+  <li><b>Forsiden:</b> bildet fyller hele kortet, og spørsmålet står stort nederst. Ingen tekst å lese før du har gjettet.</li>
+  <li><b>Baksiden:</b> det store svaret først, så tre korte linjer. «Visste du at?» er skjult til du trykker.</li>
+  <li><b>Lyd:</b> en kort tone for «Riktig!» og en lavere for «Bom!». Ingen opplesning.</li>
+</ul>
+
+<script>
+const CARDS = [
+  { wiki:'Bjørnedyr', cat:'Naturvitenskap', a:'#7ed0b6', b:'#5b8f2e',
+    kind:'Sant eller usant?', q:'Et dyr har overlevd å bli sendt ut i verdensrommet – helt uten beskyttelse.',
+    opts:['Sant','Usant'], ans:0,
+    answer:'Sant. <em>Bjørnedyr</em> tålte vakuum og stråling.',
+    lines:['Under en millimeter lange, med åtte bein.','Når de tørker ut, stopper nesten hele stoffskiftet.','Tilsett vann, så våkner de igjen.'],
+    fact:'I 2007 ble bjørnedyr festet på utsiden av satellitten FOTON-M3. Flere av dem overlevde turen.' },
+  { wiki:'Svartedauden', cat:'Historie', a:'#d9894a', b:'#8a2f2a',
+    kind:'Gjett tallet', q:'Hvor stor del av Norges befolkning døde trolig av svartedauden?',
+    opts:['1 av 10','1 av 4','Over halvparten'], ans:2,
+    answer:'<em>Over halvparten</em> av Norge døde.',
+    lines:['Pesten kom med et skip fra England til Bergen i 1349.','Tusenvis av gårder ble forlatt og grodde igjen.','Det tok flere hundre år før folketallet var tilbake.'],
+    fact:'Ordet «ødegård» brukes fortsatt om gårder som ble liggende øde etter pesten.' },
+];
+
+// Lyd: lages i nettleseren, ingen lydfiler
+let ac;
+function tone(good){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [660, 990] : [300, 220];
+    notes.forEach((f,i)=>{
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i*0.09;
+      o.type = good ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.25);
+    });
+  }catch(e){}
+}
+
+async function photoFor(title){
+  try{
+    const r = await fetch('https://no.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+    if (!r.ok) return null;
+    const j = await r.json();
+    const src = (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source);
+    if (!src) return null;
+    // be om en passe stor versjon
+    return (j.thumbnail && j.thumbnail.source ? j.thumbnail.source.replace(/\/\d+px-/, '/900px-') : src);
+  }catch(e){ return null; }
+}
+
+const feed = document.getElementById('feed');
+CARDS.forEach((c, i) => {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.style.setProperty('--a', c.a); el.style.setProperty('--b', c.b);
+  el.innerHTML = `
+    <div class="inner">
+      <div class="face front">
+        <div class="photo fallback"></div>
+        <div class="shade"></div>
+        <div class="chip">${c.cat}</div>
+        <div class="credit"></div>
+        <div class="bottom">
+          <div class="kind">${c.kind}</div>
+          <h2 class="q">${c.q}</h2>
+          <div class="opts ${c.opts.length===2?'two':''}">
+            ${c.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}
+          </div>
+        </div>
+        <div class="pill"></div>
+      </div>
+      <div class="face back">
+        <div class="strip"><div class="photo fallback"></div></div>
+        <div class="chip">${c.cat}</div>
+        <div class="content">
+          <div class="verdict"></div>
+          <h2 class="answer">${c.answer}</h2>
+          <ul class="lines">${c.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+          <div class="spacer"></div>
+          <div class="row">
+            <button class="more">Visste du at? ↑</button>
+            <button class="learn">Lært ✓</button>
+          </div>
+        </div>
+        <div class="fact"><div class="kind">Visste du at</div>${c.fact}</div>
+      </div>
+    </div>`;
+  feed.appendChild(el);
+
+  photoFor(c.wiki).then(src => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      el.querySelectorAll('.photo').forEach(p => { p.classList.remove('fallback'); p.style.backgroundImage = `url("${src}")`; });
+      el.querySelector('.credit').textContent = 'Foto: Wikipedia';
+    };
+    img.src = src;
+  });
+
+  el.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if (el.dataset.done) return; el.dataset.done = 1;
+    const k = +b.dataset.k, good = k === c.ans;
+    b.classList.add(good ? 'right' : 'wrong');
+    if (!good) el.querySelector(`.opt[data-k="${c.ans}"]`).classList.add('right');
+    const pill = el.querySelector('.pill');
+    pill.textContent = good ? 'Riktig!' : 'Bom!';
+    pill.style.color = good ? 'var(--good)' : 'var(--bad)';
+    pill.classList.add('show');
+    tone(good);
+    const v = el.querySelector('.verdict');
+    v.textContent = good ? 'Du gjettet riktig' : 'Du gjettet: ' + c.opts[k];
+    v.className = 'verdict ' + (good ? 'good' : 'bad');
+    setTimeout(() => el.classList.add('flipped'), 750);
+  }));
+  el.querySelector('.more').addEventListener('click', () => el.querySelector('.fact').classList.add('open'));
+  el.querySelector('.fact').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+});
+</script>
+</body>
+</html>

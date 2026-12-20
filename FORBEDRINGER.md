@@ -24,6 +24,9 @@ Gjelder: `klarsyn.html` (versjon 2: kort som starter med et spørsmål og snur s
 - Det brukerne liker: korte biter, fem minutter om dagen, streak, og følelsen av å ha brukt tiden godt.
 - Forbehold: dette bygger på rundt 15 anmeldelser og er et signal, ikke et bevis.
 
+## Funn fra mobiltest (20. des. 2026, med Gemini-nøkkel)
+- **Ikke gripende. Det føles som et tiltak å begynne å lese.** Sannsynlig årsak (ikke bekreftet): baksiden er en tekstblokk på cirka 350 tegn som ofte starter som et leksikon («X beskriver tendensen til …»), og svaret man ventet på, ligger gjemt inne i teksten.
+
 ## Kandidater – ikke vurdert ferdig
 _(nye forslag samles her før vi bestemmer oss)_
 - **Flere startkort:** rundt 25 i stedet for 6, så appen er nyttig uten nøkkel.

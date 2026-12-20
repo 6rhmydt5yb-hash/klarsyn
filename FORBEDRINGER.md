@@ -1,6 +1,6 @@
 # Klarsyn – forbedringsliste
 
-Sist oppdatert: 20. desember 2026
+Sist oppdatert: 20. desember 2026 (kveld)
 Gjelder: `klarsyn.html` (versjon 2: kort som starter med et spørsmål og snur seg)
 
 ## Bestemt – skal gjøres
@@ -26,3 +26,9 @@ Gjelder: `klarsyn.html` (versjon 2: kort som starter med et spørsmål og snur s
 
 ## Kandidater – ikke vurdert ferdig
 _(nye forslag samles her før vi bestemmer oss)_
+- **Flere startkort:** rundt 25 i stedet for 6, så appen er nyttig uten nøkkel.
+- **Hent nye kort tidligere:** når du har to kort igjen, så du aldri må vente.
+- **Hint om dobbelttrykk:** en liten forklaring første gang, fordi funksjonen er usynlig.
+
+## Gjort
+- **Åpne appen på mobilen:** appen ligger på https://6rhmydt5yb-hash.github.io/klarsyn/ (GitHub Pages) og kan legges på hjemskjermen.

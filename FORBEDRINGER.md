@@ -1,0 +1,28 @@
+# Klarsyn – forbedringsliste
+
+Sist oppdatert: 20. desember 2026
+Gjelder: `klarsyn.html` (versjon 2: kort som starter med et spørsmål og snur seg)
+
+## Bestemt – skal gjøres
+1. **Vanskeligere quiz.** «Test meg» skal kreve forståelse, ikke bare hukommelse. Feilsvarene skal være troverdige, og quizen skal aldri spørre om det samme som spørsmålet på forsiden av kortet. (Bakgrunn: Deepstash-anmeldelse om at quizen er for lett og repetitiv.)
+2. **Synlig streak øverst i feeden.** En rad med dager og en flamme, inspirert av Deepstash («Brain on Fire: Day 16»), men vår egen versjon uten maskot. Ett lært kort per dag holder streaken i live.
+
+## Lagt til side – vurderes senere
+- **Serier:** flere kort om samme emne etter hverandre, så man får følelsen av å fullføre noe. Vurderes etter at appen er testet.
+- **Repetisjonskort:** for eksempel etter hvert femte kort, med spørsmål om kort du har sett før.
+- **Samlinger for lagrede kort:** først nyttig når det finnes mange lagrede kort.
+- **Varmere farger på de mørke kortene:** et alternativ hvis appen fortsatt føles for alvorlig.
+- **Deling til sosiale medier:** først nyttig hvis andre skal bruke appen.
+
+## Vurdert – anbefales ikke nå
+- **Lyst og lekent design som Deepstash:** krever ombygging av hele designet og går imot ønsket om mørkt.
+- **Maskot og illustrasjon til hvert kort:** mye arbeid og lite læringseffekt.
+
+## Lærdom fra Deepstash (App Store, des. 2026)
+- Flere dårlige anmeldelser klager på at reklamen lovet en «uendelig strøm av kunnskap», mens appen er boksammendrag. Det tyder på at folk vil ha det Klarsyn er.
+- Klager på tvungent abonnement allerede når appen åpnes. Det skal vi unngå.
+- Det brukerne liker: korte biter, fem minutter om dagen, streak, og følelsen av å ha brukt tiden godt.
+- Forbehold: dette bygger på rundt 15 anmeldelser og er et signal, ikke et bevis.
+
+## Kandidater – ikke vurdert ferdig
+_(nye forslag samles her før vi bestemmer oss)_

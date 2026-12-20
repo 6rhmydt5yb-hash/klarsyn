@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Klarsyn – læring i stedet for brainrot</title>
+<meta name="claude:search" content="En mobilvennlig læringsfeed i mørkt magasinpreg, som et sunt alternativ til endeløs scrolling. Hvert kort starter med et spørsmål du gjetter på før det snur seg og forklarer, med quiz, bokmerker, temaer og daglig streak. Ligner en Instagram-feed for mikrolæring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a09;
+  --bg-2:#141210;
+  --ink:#f3efe7;
+  --ink-2:#cfc9bd;
+  --muted:#8f897e;
+  --line:rgba(243,239,231,.09);
+  --line-2:rgba(243,239,231,.16);
+  --gold:#e8c27a;
+  --gold-ink:#1b1408;
+  --good:#8fd6a6;
+  --bad:#f0907f;
+  --serif:'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans:'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --safe-b:env(safe-area-inset-bottom, 0px);
+  --safe-t:env(safe-area-inset-top, 0px);
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{overflow:hidden;overscroll-behavior:none;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Film grain over everything for a tactile, printed feel */
+body::after{content:"";position:fixed;inset:-50%;background-image:var(--noise);opacity:.05;pointer-events:none;z-index:100;mix-blend-mode:overlay}
+
+/* ---------- Header ---------- */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;padding:calc(var(--safe-t) + 10px) 16px 14px;
+  background:linear-gradient(to bottom, rgba(11,10,9,.96) 0%, rgba(11,10,9,.82) 55%, rgba(11,10,9,0) 100%);
+}
+.top-inner{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;letter-spacing:-.01em;display:flex;align-items:baseline;gap:2px;user-select:none}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;transform:translateY(-2px);box-shadow:0 0 12px rgba(232,194,122,.7)}
+.spacer{flex:1}
+.today-pill{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;color:var(--ink-2);transition:border-color .3s}
+.today-pill b{font-family:var(--mono);font-weight:500;color:var(--ink);font-size:13px;display:inline-block}
+.today-pill svg{color:var(--gold)}
+.today-pill.bump b{animation:bump .6s var(--spring)}
+.today-pill.bump{border-color:rgba(232,194,122,.5)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.6);color:var(--gold)}100%{transform:scale(1)}}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink-2);transition:transform .2s var(--ease), color .2s, background .2s}
+.icon-btn:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.icon-btn:active{transform:scale(.9) rotate(30deg)}
+.icon-btn.has-dot{position:relative}
+.icon-btn.has-dot::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+
+/* ---------- Views ---------- */
+.views{position:fixed;inset:0}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(var(--safe-t) + 74px) 0 calc(var(--safe-b) + 120px);
+  opacity:0;visibility:hidden;transform:translateX(var(--dx, 28px)) scale(.985);
+  transition:opacity .38s var(--ease), transform .45s var(--ease), visibility 0s linear .45s;
+  scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.active{opacity:1;visibility:visible;transform:none;transition:opacity .38s var(--ease), transform .45s var(--ease), visibility 0s}
+#view-feed{scroll-snap-type:y proximity}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px}
+
+.masthead{scroll-snap-align:start;scroll-margin-top:calc(var(--safe-t) + 74px);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 4px 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.masthead h1, .view-title{font-family:var(--serif);font-weight:400;font-size:44px;line-height:.95;letter-spacing:-.015em;margin:6px 0 0}
+.masthead h1 em, .view-title em{color:var(--gold)}
+.masthead .issue{text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.5}
+.view-head{padding:6px 4px 20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.view-head p{color:var(--ink-2);font-size:14.5px;line-height:1.55;margin:12px 0 0;max-width:38ch}
+
+/* ---------- Post / Card ---------- */
+.post{container-type:inline-size;margin:0 0 34px;scroll-snap-align:start;scroll-margin-top:calc(var(--safe-t) + 74px)}
+.post.reveal{opacity:0;transform:translateY(26px) scale(.975)}
+.post.reveal.in{opacity:1;transform:none;transition:opacity .7s var(--ease), transform .8s var(--ease)}
+.post.removing{opacity:0;transform:scale(.94);transition:opacity .35s var(--ease), transform .35s var(--ease)}
+
+.card{--s:1;border-radius:22px;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(120% 75% at 105% -5%, color-mix(in oklab, var(--a) 58%, transparent) 0%, transparent 58%),
+    radial-gradient(95% 70% at -10% 110%, color-mix(in oklab, var(--b) 46%, transparent) 0%, transparent 62%),
+    linear-gradient(165deg, #1a1714 0%, #100e0c 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(255,255,255,.06) inset, 0 30px 60px -30px rgba(0,0,0,.8), 0 10px 24px -12px color-mix(in oklab, var(--a) 35%, transparent);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:default;
+  transition:box-shadow .5s var(--ease), transform .3s var(--ease)}
+.card::before{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:0}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1.5px transparent inset;transition:box-shadow .6s var(--ease);z-index:4}
+.post.learned .back::after{box-shadow:0 0 0 1.5px rgba(232,194,122,.55) inset}
+
+.glyph{position:absolute;right:-3cqw;top:2cqw;font-family:var(--serif);font-style:italic;font-size:62cqw;line-height:.8;color:transparent;
+  -webkit-text-stroke:1px color-mix(in oklab, var(--a) 45%, rgba(255,255,255,.12));opacity:.55;pointer-events:none;z-index:0;letter-spacing:-.05em}
+.card-in, .front-in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:6cqw 6.2cqw 5.6cqw;overflow:hidden}
+.card-top{display:flex;align-items:center;gap:2cqw;margin-bottom:2cqw}
+.tag{display:inline-flex;align-items:center;gap:1.8cqw;height:max(26px,7.4cqw);padding:0 3.2cqw 0 2.6cqw;border-radius:999px;
+  background:rgba(12,11,10,.45);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:var(--mono);font-size:max(10px,2.9cqw);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.tag i{width:max(6px,1.8cqw);height:max(6px,1.8cqw);border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 10px var(--a)}
+.no{font-family:var(--mono);font-size:max(10px,2.8cqw);color:rgba(243,239,231,.55);letter-spacing:.06em;margin-left:auto}
+.learned-badge{display:none;align-items:center;gap:1.2cqw;font-family:var(--mono);font-size:max(10px,2.8cqw);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.post.learned .learned-badge{display:inline-flex;animation:fadeIn .5s var(--ease)}
+.post.learned .no{margin-left:2cqw}
+.post.learned .learned-badge{margin-left:auto}
+.flex-gap{flex:1 1 auto;min-height:2cqw}
+.title{font-family:var(--serif);font-weight:400;font-size:calc(var(--s) * 9.6cqw);line-height:.98;letter-spacing:-.012em;margin:0 0 3.4cqw;text-wrap:balance;max-width:92%}
+.body{font-size:calc(var(--s) * 3.95cqw);line-height:1.5;color:var(--ink-2);margin:0 0 3.6cqw;text-wrap:pretty}
+.fact{border-top:1px solid rgba(243,239,231,.16);padding-top:3cqw;display:grid;grid-template-columns:auto 1fr;gap:3cqw;align-items:start}
+.fact-label{font-family:var(--serif);font-style:italic;font-size:calc(var(--s) * 5cqw);line-height:1;color:var(--a-light, var(--gold));white-space:nowrap;padding-top:.4cqw}
+.fact p{margin:0;font-size:calc(var(--s) * 3.55cqw);line-height:1.45;color:var(--ink)}
+
+/* Flip: front = hook, back = explanation */
+.flip{position:relative;aspect-ratio:4/5;perspective:1600px}
+.flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.22,.45,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.post.revealed .flipper{transform:rotateY(180deg)}
+.post:not(.revealed) .back, .post.revealed .front{pointer-events:none}
+.post.flipping .flip{animation:lift .9s var(--ease)}
+@keyframes lift{45%{transform:scale(.93) translateY(-6px)}}
+
+.front{background:
+    radial-gradient(110% 70% at 100% 0%, color-mix(in oklab, var(--a) 70%, transparent) 0%, transparent 60%),
+    radial-gradient(100% 75% at 0% 100%, color-mix(in oklab, var(--b) 62%, transparent) 0%, transparent 65%),
+    linear-gradient(160deg, color-mix(in oklab, var(--b) 28%, #120f0d) 0%, #0d0b0a 100%)}
+.aura{position:absolute;inset:-30%;z-index:0;pointer-events:none;opacity:.8;filter:blur(14px);
+  background:radial-gradient(28% 24% at 30% 30%, color-mix(in oklab, var(--a) 60%, transparent), transparent 70%),
+             radial-gradient(26% 24% at 70% 68%, color-mix(in oklab, var(--b) 70%, transparent), transparent 70%)}
+.post.live:not(.revealed) .aura{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(7%,-5%) rotate(22deg)}100%{transform:translate(-6%,6%) rotate(-14deg)}}
+.shine{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-120%)}
+.post.primed .shine{animation:sweep 1.5s .15s var(--ease) both}
+@keyframes sweep{to{transform:translateX(120%)}}
+.front-in{padding-bottom:4.4cqw;transition:filter .4s, opacity .4s}
+.front.answered .front-in{filter:blur(3px);opacity:.45}
+.hook-kicker{font-family:var(--serif);font-style:italic;font-size:6.4cqw;line-height:1;color:var(--a-light, var(--gold));margin-top:4cqw}
+.hook-q{font-family:var(--serif);font-weight:400;font-size:calc(var(--s) * 9.2cqw);line-height:1;letter-spacing:-.012em;margin:0 0 5cqw;text-wrap:balance}
+.front.t-tf .hook-q{font-size:calc(var(--s) * 10.4cqw)}
+.hook-opts{display:grid;gap:2.4cqw}
+.hook-opts.tf{grid-template-columns:1fr 1fr}
+.hook-opts.number{grid-template-columns:repeat(3,1fr)}
+.hopt{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(46px,12.5cqw);padding:2.2cqw 3.2cqw;border-radius:16px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(12,11,10,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:max(14px,3.9cqw);line-height:1.25;color:var(--ink);transition:transform .25s var(--spring), background .3s, border-color .3s, opacity .3s}
+.hopt:hover{border-color:rgba(255,255,255,.38)}
+.hopt:active{transform:scale(.95)}
+.hook-opts.tf .hopt{min-height:max(60px,17cqw);font-family:var(--serif);font-style:italic;font-size:max(24px,8.2cqw)}
+.hook-opts.number .hopt{min-height:max(66px,19cqw);font-family:var(--serif);font-size:max(16px,5.2cqw);line-height:1.02;padding:2cqw}
+.hook-opts.which .hopt, .hook-opts.poll .hopt{justify-content:flex-start;text-align:left}
+.post.primed .hopt{animation:rise .65s var(--spring) both}
+.post.primed .hopt:nth-child(2){animation-delay:.09s}
+.post.primed .hopt:nth-child(3){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.95)}}
+.post.primed .hopt.right{background:rgba(143,214,166,.22);border-color:var(--good)}
+.post.primed .hopt.wrong{background:rgba(240,144,127,.2);border-color:var(--bad);animation:shake .4s}
+.post.primed .hopt.picked{background:rgba(232,194,122,.22);border-color:var(--gold)}
+.hopt.right{background:rgba(143,214,166,.22);border-color:var(--good)}
+.hopt.wrong{background:rgba(240,144,127,.2);border-color:var(--bad)}
+.hopt.picked{background:rgba(232,194,122,.22);border-color:var(--gold)}
+.hopt.dim{opacity:.35}
+.front.answered .hopt{pointer-events:none}
+.skip{align-self:center;margin-top:3.2cqw;padding:1.4cqw 3cqw;font-size:max(12px,3.3cqw);color:rgba(243,239,231,.55);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(243,239,231,.25)}
+.skip:hover{color:var(--ink)}
+.hook-fb{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0}
+.hook-fb.show{animation:fbIn 1s var(--ease) forwards}
+.hook-fb b{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:18cqw;line-height:1;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.hook-fb small{display:block;margin-top:2cqw;font-family:var(--mono);font-size:max(11px,3cqw);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.hook-fb.fb-ok b{color:var(--good)} .hook-fb.fb-no b{color:var(--bad)} .hook-fb.fb-poll b{color:var(--gold)}
+@keyframes fbIn{0%{opacity:0;transform:scale(1.7) rotate(-4deg)}30%{opacity:1;transform:scale(.94) rotate(-4deg)}45%{transform:scale(1) rotate(-4deg)}100%{opacity:1;transform:rotate(-4deg)}}
+.verdict{display:inline-flex;align-self:flex-start;align-items:center;gap:1.4cqw;margin:0 0 3cqw;padding:1.3cqw 3cqw;border-radius:999px;font-size:max(11px,calc(var(--s) * 3.2cqw));font-weight:500;line-height:1.3}
+.verdict.v-ok{color:var(--good);background:rgba(143,214,166,.1);border:1px solid rgba(143,214,166,.3)}
+.verdict.v-no{color:var(--bad);background:rgba(240,144,127,.1);border:1px solid rgba(240,144,127,.3)}
+.verdict.v-poll{color:var(--gold);background:rgba(232,194,122,.1);border:1px solid rgba(232,194,122,.3)}
+
+/* Learned stamp */
+.stamp{position:absolute;z-index:6;pointer-events:none;width:34cqw;height:34cqw;margin:-17cqw 0 0 -17cqw;border-radius:50%;
+  display:grid;place-items:center;color:var(--gold);border:2px solid var(--gold);background:radial-gradient(circle, rgba(232,194,122,.22), rgba(232,194,122,0) 70%);
+  font-family:var(--serif);font-style:italic;font-size:10cqw;line-height:1;animation:stamp 1.15s var(--ease) forwards;box-shadow:0 0 40px rgba(232,194,122,.35)}
+.stamp::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(232,194,122,.6)}
+.stamp span{transform:rotate(-12deg);display:block}
+@keyframes stamp{
+  0%{transform:scale(2.2) rotate(8deg);opacity:0}
+  22%{transform:scale(.92) rotate(-6deg);opacity:1}
+  34%{transform:scale(1.04) rotate(-4deg)}
+  70%{transform:scale(1) rotate(-4deg);opacity:1}
+  100%{transform:scale(1.12) rotate(-4deg) translateY(-8cqw);opacity:0}}
+.ring{position:absolute;z-index:5;pointer-events:none;width:20cqw;height:20cqw;margin:-10cqw 0 0 -10cqw;border-radius:50%;border:2px solid rgba(232,194,122,.8);animation:ring .8s var(--ease) forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(3.4);opacity:0}}
+.flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(232,194,122,.28), transparent 55%);animation:flash .9s var(--ease) forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Quiz overlay */
+.quiz{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;padding:6cqw;
+  background:linear-gradient(180deg, rgba(14,12,11,.78), rgba(14,12,11,.92));backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  opacity:0;transform:translateY(6%);pointer-events:none;transition:opacity .35s var(--ease), transform .45s var(--ease)}
+.post.quiz-open .quiz{opacity:1;transform:none;pointer-events:auto}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4cqw}
+.quiz-close{width:max(32px,9cqw);height:max(32px,9cqw);border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--ink-2)}
+.quiz-close:active{transform:scale(.9)}
+.quiz-q{font-family:var(--serif);font-size:7.2cqw;line-height:1.05;margin:0 0 5cqw;text-wrap:balance}
+.quiz-opts{display:flex;flex-direction:column;gap:2.6cqw}
+.opt{display:flex;align-items:center;gap:3cqw;text-align:left;min-height:max(46px,12.5cqw);padding:2.4cqw 3.6cqw;border-radius:16px;border:1px solid var(--line-2);background:rgba(255,255,255,.035);
+  font-size:max(14px,3.9cqw);line-height:1.3;transition:transform .2s var(--ease), background .3s, border-color .3s, opacity .3s}
+.opt:active{transform:scale(.98)}
+.opt .k{flex:none;width:max(24px,6.6cqw);height:max(24px,6.6cqw);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:max(11px,3cqw);border:1px solid var(--line-2);color:var(--muted)}
+.opt.right{background:rgba(143,214,166,.14);border-color:rgba(143,214,166,.7)}
+.opt.right .k{background:var(--good);color:#0b1a10;border-color:transparent}
+.opt.wrong{background:rgba(240,144,127,.12);border-color:rgba(240,144,127,.7);animation:shake .4s}
+.opt.wrong .k{background:var(--bad);color:#2a0d08;border-color:transparent}
+.opt.dim{opacity:.4}
+.quiz.done .opt{pointer-events:none}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.quiz-fb{margin-top:auto;font-size:max(13px,3.7cqw);line-height:1.45;min-height:3em;display:flex;align-items:flex-end;gap:2.4cqw;color:var(--ink-2)}
+.quiz-fb strong{font-family:var(--serif);font-style:italic;font-weight:400;font-size:max(20px,6cqw);line-height:1}
+.quiz-fb.fb-ok strong{color:var(--good)} .quiz-fb.fb-no strong{color:var(--bad)}
+.quiz-fb > *{animation:fadeIn .4s var(--ease)}
+
+/* Action row */
+.actions{display:flex;align-items:center;gap:8px;padding:12px 2px 0}
+.act{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  font-size:14px;font-weight:500;color:var(--ink-2);transition:transform .25s var(--spring), background .3s, color .3s, border-color .3s}
+.act:hover{color:var(--ink);border-color:var(--line-2)}
+.act:active{transform:scale(.92)}
+.act svg{flex:none}
+.act.learn.on{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.act.learn.on .chk path{stroke-dasharray:24;stroke-dashoffset:0;animation:draw .5s var(--ease)}
+@keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.act.quizbtn.on{border-color:var(--line-2);color:var(--ink);background:rgba(255,255,255,.07)}
+.act.save{width:40px;padding:0;justify-content:center;margin-left:auto}
+.act.save.on{color:var(--gold);border-color:rgba(232,194,122,.35)}
+.act.save.on svg path{fill:currentColor}
+.act.save.pop svg{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45) translateY(-2px)}100%{transform:scale(1)}}
+.post-meta{padding:9px 4px 0;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.post-meta .hint{opacity:.85}
+
+/* Feed footer */
+.feed-foot{padding:8px 0 30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;
+  background:var(--ink);color:#12100e;transition:transform .25s var(--spring), opacity .2s;box-shadow:0 10px 30px -12px rgba(243,239,231,.35)}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2);box-shadow:none}
+.btn.gold{background:var(--gold);color:var(--gold-ink);box-shadow:0 10px 30px -12px rgba(232,194,122,.5)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.foot-card{border:1px dashed var(--line-2);border-radius:22px;padding:26px 22px;text-align:center}
+.foot-card h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.05;margin:8px 0 10px}
+.foot-card p{color:var(--ink-2);font-size:14px;line-height:1.55;margin:0 auto 18px;max-width:34ch}
+.foot-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.foot-card.err{border-color:rgba(240,144,127,.4)}
+.foot-card.err .kicker{color:var(--bad)}
+
+.skel{aspect-ratio:4/5;border-radius:22px;position:relative;overflow:hidden;background:#15130f;border:1px solid var(--line);padding:6%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.06) 45%, transparent 70%);animation:shimmer 1.6s infinite;transform:translateX(-100%)}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.skel i{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.06)}
+.skel i.t{height:34px;width:80%;border-radius:10px} .skel i.t2{height:34px;width:55%;border-radius:10px;margin-bottom:10px}
+.skel i.s{width:92%} .skel i.s2{width:70%}
+.skel .pill{position:absolute;top:6%;left:6%;width:110px;height:26px;border-radius:999px;background:rgba(255,255,255,.06)}
+.skel-label{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ink-2)}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin:0 2px;animation:dot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+/* ---------- Topics ---------- */
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.topic{position:relative;aspect-ratio:1/1.08;border-radius:20px;overflow:hidden;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;
+  background:radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, var(--a) 55%, transparent), transparent 60%),radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--b) 40%, transparent), transparent 65%),#141210;
+  border:1px solid var(--line);transition:transform .3s var(--spring), filter .4s, opacity .4s, border-color .3s}
+.topic:active{transform:scale(.96)}
+.topic .tg{position:absolute;right:-6px;bottom:-22px;font-family:var(--serif);font-style:italic;font-size:130px;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.18);z-index:-1}
+.topic .nm{font-family:var(--serif);font-size:26px;line-height:1}
+.topic .ct{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.topic .tick{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);transition:background .3s, border-color .3s, transform .4s var(--spring)}
+.topic .tick svg{opacity:0;transform:scale(.4);transition:opacity .25s, transform .4s var(--spring)}
+.topic.on{border-color:rgba(255,255,255,.22)}
+.topic.on .tick{background:var(--ink);border-color:transparent;color:#111}
+.topic.on .tick svg{opacity:1;transform:none}
+.topic:not(.on){filter:saturate(.15) brightness(.75);opacity:.75}
+.topics-actions{display:flex;gap:8px;margin:18px 0 0}
+.topics-actions .btn{height:42px;font-size:14px;padding:0 16px}
+.note{margin-top:22px;padding:16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.note b{color:var(--ink);font-weight:600}
+
+/* ---------- Saved ---------- */
+.empty{text-align:center;padding:50px 20px;border:1px dashed var(--line-2);border-radius:22px}
+.empty .big{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;color:var(--gold);opacity:.9}
+.empty h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:10px 0 8px}
+.empty p{color:var(--ink-2);font-size:14px;line-height:1.55;margin:0 auto;max-width:30ch}
+
+/* ---------- Progress ---------- */
+.hero{position:relative;border-radius:24px;padding:22px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 100% 0%, rgba(232,194,122,.22), transparent 60%),radial-gradient(90% 70% at 0% 100%, rgba(192,108,132,.16), transparent 60%),#141210;display:flex;align-items:center;gap:20px}
+.ringwrap{position:relative;width:132px;height:132px;flex:none}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringwrap .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ringwrap .val b{font-family:var(--serif);font-weight:400;font-size:58px;line-height:.9;display:block}
+.ringwrap .val small{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ring-fg{transition:stroke-dashoffset 1.2s var(--ease)}
+.hero h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.02;margin:6px 0 8px}
+.hero p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{border-radius:20px;border:1px solid var(--line);background:#12100e;padding:16px}
+.stat b{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1;display:block;margin:10px 0 2px}
+.stat b sup{font-family:var(--mono);font-size:12px;color:var(--muted);vertical-align:top;margin-left:4px;letter-spacing:.05em}
+.stat span{font-size:13px;color:var(--ink-2)}
+.stat.flame b{color:var(--gold)}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;margin:30px 4px 12px}
+.section-h h4{font-family:var(--serif);font-weight:400;font-size:26px;margin:0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;padding:16px 14px 12px;border-radius:20px;border:1px solid var(--line);background:#12100e}
+.bar{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar .col{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:rgba(255,255,255,.07);position:relative;min-height:4px;transform-origin:bottom;animation:grow .9s var(--ease) both}
+.bar .col.has{background:linear-gradient(180deg,var(--gold),#b0804a)}
+.bar .col em{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.bar.today .d{color:var(--ink)}
+.bar .d{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cats{border-radius:20px;border:1px solid var(--line);background:#12100e;padding:6px 16px}
+.cat-row{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cat-row:last-child{border-bottom:0}
+.cat-row .track{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+.cat-row .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--b),var(--a));transform-origin:left;animation:growx 1s var(--ease) both}
+.cat-row .n{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------- Bottom nav ---------- */
+.nav{position:fixed;z-index:40;left:50%;bottom:calc(var(--safe-b) + 12px);transform:translateX(-50%);width:min(440px, calc(100% - 24px));height:68px;border-radius:26px;
+  background:rgba(26,23,20,.55);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 20px 50px -10px rgba(0,0,0,.8);display:grid;grid-template-columns:repeat(4,1fr);padding:6px}
+.nav-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 4);border-radius:20px;background:rgba(243,239,231,.09);border:1px solid rgba(255,255,255,.07);
+  transform:translateX(calc(var(--i,0) * 100%));transition:transform .5s var(--spring)}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.02em;transition:color .3s}
+.tab svg{transition:transform .4s var(--spring)}
+.tab.active{color:var(--ink)}
+.tab.active svg{transform:translateY(-1px) scale(1.08)}
+.tab:active svg{transform:scale(.85)}
+.tab .badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--gold);color:var(--gold-ink);font-family:var(--mono);font-size:9.5px;font-weight:500;display:grid;place-items:center}
+.tab .badge:empty{display:none}
+
+/* ---------- Sheet (settings) ---------- */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(520px,100%);max-height:92dvh;overflow-y:auto;transform:translate(-50%,105%);transition:transform .5s var(--ease);
+  background:linear-gradient(180deg,#1b1815,#12100e);border:1px solid var(--line-2);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 20px calc(var(--safe-b) + 24px);box-shadow:0 -30px 80px rgba(0,0,0,.6)}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin:4px auto 16px}
+.sheet h2{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1;margin:6px 0 6px}
+.sheet .sub{color:var(--ink-2);font-size:14px;line-height:1.5;margin:0 0 20px}
+.field{margin:0 0 22px}
+.field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.inputrow{display:flex;gap:8px}
+.inp{flex:1;height:50px;border-radius:14px;border:1px solid var(--line-2);background:rgba(0,0,0,.35);padding:0 14px;font-family:var(--mono);font-size:14px;outline:none;transition:border-color .2s, box-shadow .2s;min-width:0}
+.inp:focus{border-color:rgba(232,194,122,.6);box-shadow:0 0 0 4px rgba(232,194,122,.12)}
+.field .help{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+.field .help a{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;color:var(--ink-2);transition:all .25s var(--ease)}
+.chip i{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));opacity:.4;transition:opacity .25s, transform .3s var(--spring)}
+.chip.on{color:var(--ink);background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.26)}
+.chip.on i{opacity:1;transform:scale(1.2);box-shadow:0 0 10px var(--a)}
+.chip:active{transform:scale(.95)}
+.sheet-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.linkbtn{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px;align-self:center}
+.linkbtn.danger{color:#c97a6c}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;z-index:80;left:50%;bottom:calc(var(--safe-b) + 96px);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:rgba(243,239,231,.95);color:#12100e;font-size:14px;font-weight:500;padding:11px 18px;border-radius:999px;box-shadow:0 14px 40px -10px rgba(0,0,0,.7);transition:all .4s var(--spring);max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:700px){
+  .view{padding-top:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand" aria-label="Klarsyn">Klarsyn<i></i></div>
+    <div class="spacer"></div>
+    <div class="today-pill" id="todayPill" title="Kort lært i dag">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <b id="todayCount">0</b><span>i dag</span>
+    </div>
+    <button class="icon-btn" id="gearBtn" aria-label="Innstillinger">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="views" id="views">
+  <section class="view active" id="view-feed" data-tab="feed" aria-label="Feed">
+    <div class="wrap">
+      <div class="masthead">
+        <div>
+          <div class="kicker" id="dateKicker">Dagens utgave</div>
+          <h1>Mindre støy.<br><em>Mer</em> klarsyn.</h1>
+        </div>
+        <div class="issue" id="issueInfo"></div>
+      </div>
+      <div id="feedList"></div>
+      <div class="feed-foot" id="feedFoot"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-topics" data-tab="topics" aria-label="Temaer">
+    <div class="wrap">
+      <div class="view-head">
+        <div class="kicker">Redaksjonen er din</div>
+        <h2 class="view-title">Temaer</h2>
+        <p>Velg hva du vil bli klokere på. Utvalget filtrerer feeden og styrer hvilke nye kort AI-en skriver.</p>
+      </div>
+      <div class="topics" id="topicGrid"></div>
+      <div class="topics-actions">
+        <button class="btn ghost" id="allTopics">Velg alle</button>
+        <button class="btn" id="toFeed">Til feeden →</button>
+      </div>
+      <div class="note" id="topicNote"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-saved" data-tab="saved" aria-label="Lagret">
+    <div class="wrap">
+      <div class="view-head">
+        <div class="kicker" id="savedKicker">Ditt arkiv</div>
+        <h2 class="view-title">Lagret</h2>
+        <p>Kortene du vil komme tilbake til. Lagres på denne enheten.</p>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-progress" data-tab="progress" aria-label="Fremgang">
+    <div class="wrap">
+      <div class="view-head">
+        <div class="kicker">Små steg, hver dag</div>
+        <h2 class="view-title">Fremgang</h2>
+      </div>
+      <div id="progressBody"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav" id="nav" aria-label="Hovedmeny">
+  <div class="nav-ind" id="navInd"></div>
+  <button class="tab active" data-tab="feed" aria-label="Feed">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="3"/><path d="M7 20h10"/></svg>
+    Feed
+  </button>
+  <button class="tab" data-tab="topics" aria-label="Temaer">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+    Temaer
+  </button>
+  <button class="tab" data-tab="saved" aria-label="Lagret">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"/></svg>
+    Lagret<span class="badge" id="savedBadge"></span>
+  </button>
+  <button class="tab" data-tab="progress" aria-label="Fremgang">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    Fremgang
+  </button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <div class="kicker">Innstillinger</div>
+  <h2 id="sheetTitle">Uendelig <em style="color:var(--gold)">kunnskap</em></h2>
+  <p class="sub">Legg inn din gratis Gemini API-nøkkel, så skriver appen nye kort for deg hver gang du når bunnen.</p>
+  <div class="field">
+    <label for="keyInput">Gemini API-nøkkel</label>
+    <div class="inputrow">
+      <input class="inp" id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <button class="icon-btn" id="keyToggle" type="button" aria-label="Vis eller skjul nøkkel" style="width:50px;height:50px;border-radius:14px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="help">Lagres kun lokalt i denne nettleseren og sendes bare til Google. Hent en gratis nøkkel i <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</div>
+  </div>
+  <div class="field">
+    <label>Foretrukne temaer</label>
+    <div class="chips" id="sheetChips"></div>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn gold block" id="saveSettings">Lagre</button>
+    <button class="linkbtn" id="clearKey">Fjern nøkkel</button>
+    <button class="linkbtn danger" id="resetAll">Nullstill all fremgang og lagrede kort</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Konfigurasjon ================= */
+const CATS = ['Psykologi','Historie','Økonomi','Teknologi','Naturvitenskap','Filosofi'];
+const THEME = {
+  Psykologi:      { a:'#d16b8f', b:'#6e4fa8', g:'P' },
+  Historie:       { a:'#d9894a', b:'#8a2f2a', g:'H' },
+  'Økonomi':      { a:'#57c08e', b:'#2b6b5a', g:'Ø' },
+  Teknologi:      { a:'#4fa3ff', b:'#3a3fb8', g:'T' },
+  Naturvitenskap: { a:'#7ed0b6', b:'#5b8f2e', g:'N' },
+  Filosofi:       { a:'#b49cff', b:'#a5743a', g:'F' }
+};
+const DAILY_GOAL = 5;
+const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const K = p => 'klarsyn.' + p;
+
+/* ================= Startkort ================= */
+const SEED = [
+  { id:'seed-psy', n:1, category:'Psykologi', topic:'Zeigarnik-effekten',
+    title:'Hjernen din hater uferdige ting',
+    body:'Zeigarnik-effekten beskriver tendensen til å huske avbrutte eller uferdige oppgaver bedre enn dem vi har fullført. En uløst oppgave holder seg liksom «åpen» i hodet og dukker opp igjen i tankene. Det er derfor cliffhangere virker, og derfor en halvferdig e-post kan plage deg hele kvelden. Trikset: skriv ned neste konkrete steg, så slipper hjernen å holde på det for deg.',
+    fact:'Effekten er oppkalt etter Bluma Zeigarnik, som på 1920-tallet la merke til at servitører husket ubetalte bestillinger langt bedre enn dem som allerede var gjort opp.',
+    hook:{ type:'which', prompt:'En psykolog merket at servitører husket noen bestillinger langt bedre enn andre. Hvilke?', options:['Dem som allerede var betalt','Dem som ennå ikke var betalt','De dyreste bestillingene'], answerIndex:1 },
+    quiz:{ question:'Hva handler Zeigarnik-effekten om?', options:['At vi husker uferdige oppgaver bedre enn fullførte','At vi overvurderer våre egne evner','At vi husker det første og siste i en liste best'], answerIndex:0 } },
+  { id:'seed-his', n:2, category:'Historie', topic:'Svartedauden i Norge',
+    title:'Skipet som tømte halve Norge',
+    body:'Sommeren 1349 la et skip fra England til kai i Bjørgvin, dagens Bergen – og med det kom svartedauden. Pesten spredte seg langs kysten og innover dalene, og historikere anslår at mellom halvparten og to tredjedeler av befolkningen døde. Tusenvis av gårder ble forlatt og grodde igjen. Det tok flere hundre år før folketallet var tilbake på samme nivå.',
+    fact:'Ordet «ødegård» brukes fortsatt om gårder som ble liggende øde etter pesten – og lever videre i etternavnet Ødegård.',
+    hook:{ type:'number', prompt:'Hvor stor del av Norges befolkning døde trolig av svartedauden?', options:['1 av 10','1 av 4','Over halvparten'], answerIndex:2 },
+    quiz:{ question:'Hvilken by kom svartedauden først til i Norge?', options:['Nidaros (Trondheim)','Bjørgvin (Bergen)','Oslo'], answerIndex:1 } },
+  { id:'seed-oko', n:3, category:'Økonomi', topic:'Sunk cost-fellen',
+    title:'Derfor ser du ferdig en dårlig film',
+    body:'Sunk cost-fellen er når vi fortsetter med noe fordi vi allerede har investert tid, penger eller innsats – selv om det ikke lenger lønner seg. Rasjonelt sett er det du har brukt borte uansett hva du velger videre. Det eneste som bør telle, er hva du får ut av neste time eller neste krone. Likevel føles det å gi opp som å «kaste bort» det du har lagt inn.',
+    fact:'Fenomenet kalles også Concorde-effekten, etter det britisk-franske overlydsflyet som ble videreutviklet lenge etter at det var tydelig at det aldri ville bli lønnsomt.',
+    hook:{ type:'tf', prompt:'Har du betalt for noe, er det alltid smartest å fullføre det.', options:['Sant','Usant'], answerIndex:1 },
+    quiz:{ question:'Hva bør en rasjonell beslutning bygge på, ifølge økonomer?', options:['Hvor mye du allerede har investert','Fremtidige kostnader og gevinster','Hva andre i samme situasjon har valgt'], answerIndex:1 } },
+  { id:'seed-tek', n:4, category:'Teknologi', topic:'GPS og relativitetsteorien',
+    title:'GPS-en din trenger Einstein',
+    body:'GPS-satellittene har ekstremt presise atomur om bord, og posisjonen din regnes ut fra hvor lang tid signalene bruker. Men klokkene går i et annet tempo enn klokker på bakken: Den høye farten får dem til å gå saktere, mens svakere tyngdekraft får dem til å gå raskere. Til sammen går de rundt 38 mikrosekunder for fort hvert døgn.',
+    fact:'Uten korreksjon for relativitetsteorien ville posisjonsfeilen vokse med omtrent ti kilometer per døgn.',
+    hook:{ type:'tf', prompt:'GPS-en i mobilen din ville vært ubrukelig uten Einsteins relativitetsteori.', options:['Sant','Usant'], answerIndex:0 },
+    quiz:{ question:'Hvor mye går GPS-klokkene for fort per døgn uten korreksjon?', options:['Omtrent 3,8 sekunder','Omtrent 38 millisekunder','Omtrent 38 mikrosekunder'], answerIndex:2 } },
+  { id:'seed-nat', n:5, category:'Naturvitenskap', topic:'Bjørnedyr',
+    title:'Dyret som overlevde verdensrommet',
+    body:'Bjørnedyr er under en millimeter lange, har åtte bein og finnes overalt – fra mosen i hagen til dyphavet. Når de tørker ut, går de inn i en dvaletilstand der stoffskiftet nesten stopper helt. Da tåler de ekstrem kulde, tørke og stråling som ville drept de fleste andre dyr. Tilsett vann, og de våkner til live igjen.',
+    fact:'I 2007 ble bjørnedyr sendt ut i rommet på utsiden av den russiske satellitten FOTON-M3 – og flere av dem overlevde både vakuum og kosmisk stråling.',
+    hook:{ type:'tf', prompt:'Et dyr har overlevd å bli sendt ut i verdensrommet – helt uten beskyttelse.', options:['Sant','Usant'], answerIndex:0 },
+    quiz:{ question:'Hva gjør bjørnedyr for å overleve ekstreme forhold?', options:['Graver seg dypt ned i jorda','Tørker ut og går i dvale','Skifter ut hele skallet'], answerIndex:1 } },
+  { id:'seed-fil', n:6, category:'Filosofi', topic:"Theseus' skip",
+    title:'Er du den samme som i fjor?',
+    body:"Tenk deg et skip der hver planke byttes ut, én etter én, til ingen av de opprinnelige delene er igjen. Er det fortsatt det samme skipet? Og hvis noen bygger et nytt skip av de gamle plankene – hvilket er da det «ekte»? Tankeeksperimentet om Theseus' skip har i rundt 2000 år blitt brukt til å utforske hva som gjør noe til seg selv over tid.",
+    fact:'Kroppen din fornyer mange celler hele tiden, men de fleste nervecellene i hjernebarken har vært med deg siden før du ble født.',
+    hook:{ type:'poll', prompt:'Et skip får byttet ut alle plankene, én etter én. Er det fortsatt det samme skipet?', options:['Ja, samme skip','Nei, et nytt skip','Det kommer an på'], answerIndex:-1 },
+    quiz:{ question:"Hva handler tankeeksperimentet om Theseus' skip om?", options:['Identitet over tid','Rettferdighet i krig','Hvorfor skip flyter'], answerIndex:0 } }
+];
+
+/* ================= Lagring ================= */
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(K(k)); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(K(k), JSON.stringify(v)); } catch { toast('Kunne ikke lagre lokalt (fullt lager?)'); } }
+};
+
+const state = {
+  key: LS.get('key', ''),
+  topics: LS.get('topics', CATS.slice()).filter(c => CATS.includes(c)),
+  feed: LS.get('feed', null) || SEED.slice(),
+  saved: LS.get('saved', {}),        // id -> kort
+  learned: LS.get('learned', {}),    // id -> { d: dato, c: kategori }
+  seen: LS.get('seen', SEED.map(c => c.topic)),
+  guesses: LS.get('guesses', {}),     // id -> { i: valgt indeks, r: ok|no|poll|skip }
+  counter: LS.get('counter', SEED.length),
+  stats: Object.assign({ days:{}, total:0, streak:0, best:0, last:null, qRight:0, qTotal:0 }, LS.get('stats', {})),
+  loading: false,
+  footMode: null,
+  error: ''
+};
+if (!state.topics.length) state.topics = CATS.slice();
+// Gi lagrede startkort fra forrige versjon de nye krokene
+state.feed.forEach(c => { if (!c.hook){ const s = SEED.find(x => x.id === c.id); if (s) c.hook = s.hook; } });
+Object.values(state.saved).forEach(c => { if (!c.hook){ const s = SEED.find(x => x.id === c.id); if (s) c.hook = s.hook; } });
+
+const persist = {
+  feed(){ if (state.feed.length > 250) state.feed = state.feed.slice(-250); LS.set('feed', state.feed); },
+  saved(){ LS.set('saved', state.saved); },
+  learned(){ LS.set('learned', state.learned); },
+  stats(){ LS.set('stats', state.stats); },
+  seen(){ if (state.seen.length > 400) state.seen = state.seen.slice(-400); LS.set('seen', state.seen); },
+  topics(){ LS.set('topics', state.topics); },
+  counter(){ LS.set('counter', state.counter); },
+  guesses(){ LS.set('guesses', state.guesses); }
+};
+
+/* ================= Hjelpere ================= */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pad = n => String(n).padStart(2,'0');
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayStr(d); };
+const norm = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const findCard = id => state.feed.find(c => c.id === id) || state.saved[id];
+const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function currentStreak(){
+  const s = state.stats;
+  return (s.last === dayStr() || s.last === daysAgo(1)) ? s.streak : 0;
+}
+
+/* ================= Kort-rendering ================= */
+const ICON = {
+  check:'<svg class="chk" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  quiz:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/></svg>',
+  save:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"/></svg>',
+  close:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+const HOOK_LABEL = { tf:'Sant eller usant?', number:'Gjett tallet', which:'Hva tror du?', poll:'Hva mener du?' };
+
+function verdictHTML(c){
+  const g = state.guesses[c.id], h = c.hook;
+  if (!g || !h || g.r === 'skip') return '';
+  const pick = h.options[g.i] || '';
+  if (g.r === 'ok') return `<div class="verdict v-ok">✓ Magefølelsen din stemte</div>`;
+  if (g.r === 'poll') return `<div class="verdict v-poll">◎ Du mente «${esc(pick)}» – her finnes ingen fasit</div>`;
+  return `<div class="verdict v-no">✗ Riktig svar: «${esc(h.options[h.answerIndex])}»</div>`;
+}
+
+function frontHTML(c){
+  const h = c.hook; if (!h) return '';
+  return `
+      <div class="card face front t-${h.type}" aria-hidden="${!!state.guesses[c.id]}">
+        <div class="aura" aria-hidden="true"></div>
+        <div class="glyph" aria-hidden="true">${(THEME[c.category] || THEME.Filosofi).g}</div>
+        <div class="shine" aria-hidden="true"></div>
+        <div class="front-in fit">
+          <div class="card-top">
+            <span class="tag"><i></i>${esc(c.category)}</span>
+            <span class="no">Nº ${String(c.n || 0).padStart(3,'0')}</span>
+          </div>
+          <div class="hook-kicker">${HOOK_LABEL[h.type]}</div>
+          <div class="flex-gap"></div>
+          <h2 class="hook-q">${esc(h.prompt)}</h2>
+          <div class="hook-opts ${h.type}">
+            ${h.options.map((o,i) => `<button class="hopt" data-act="guess" data-i="${i}">${esc(o)}</button>`).join('')}
+          </div>
+          <button class="skip" data-act="skip">Bare vis meg svaret</button>
+        </div>
+        <div class="hook-fb" aria-live="polite"></div>
+      </div>`;
+}
+
+function postHTML(c){
+  const th = THEME[c.category] || THEME.Filosofi;
+  const learned = !!state.learned[c.id];
+  const saved = !!state.saved[c.id];
+  const revealed = !c.hook || !!state.guesses[c.id];
+  return `
+  <article class="post reveal${learned ? ' learned' : ''}${revealed ? ' revealed' : ''}" data-id="${esc(c.id)}" style="--a:${th.a};--b:${th.b};--a-light:color-mix(in oklab, ${th.a} 70%, white)">
+   <div class="flip"><div class="flipper">
+    ${frontHTML(c)}
+    <div class="card face back" role="group" aria-label="${esc(c.category)}: ${esc(c.title)}" aria-hidden="${!revealed}">
+      <div class="glyph" aria-hidden="true">${th.g}</div>
+      <div class="card-in fit">
+        <div class="card-top">
+          <span class="tag"><i></i>${esc(c.category)}</span>
+          <span class="learned-badge">${ICON.check.replace('width="17" height="17"','width="12" height="12"')}Lært</span>
+          <span class="no">Nº ${String(c.n || 0).padStart(3,'0')}</span>
+        </div>
+        <div class="flex-gap"></div>
+        <div class="verdict-slot">${verdictHTML(c)}</div>
+        <h2 class="title">${esc(c.title)}</h2>
+        <p class="body">${esc(c.body)}</p>
+        <div class="fact"><span class="fact-label">Visste du at…</span><p>${esc(c.fact)}</p></div>
+      </div>
+      <div class="quiz" aria-hidden="true">
+        <div class="quiz-top"><span class="kicker">Test meg · ${esc(c.category)}</span><button class="quiz-close" data-act="quiz-close" aria-label="Lukk quiz">${ICON.close}</button></div>
+        <h3 class="quiz-q">${esc(c.quiz.question)}</h3>
+        <div class="quiz-opts">
+          ${c.quiz.options.map((o,i) => `<button class="opt" data-act="answer" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${esc(o)}</span></button>`).join('')}
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+    </div>
+   </div></div>
+    <div class="actions">
+      <button class="act learn${learned ? ' on' : ''}" data-act="learn" aria-pressed="${learned}">${ICON.check}<span>${learned ? 'Lært' : 'Lært'}</span></button>
+      <button class="act quizbtn" data-act="quiz">${ICON.quiz}<span>Test meg</span></button>
+      <button class="act save${saved ? ' on' : ''}" data-act="save" aria-pressed="${saved}" aria-label="${saved ? 'Fjern bokmerke' : 'Lagre kort'}">${ICON.save}</button>
+    </div>
+  </article>`;
+}
+
+function buildPosts(cards){
+  const frag = document.createElement('div');
+  frag.innerHTML = cards.map(postHTML).join('');
+  return Array.from(frag.children);
+}
+
+/* Skaler teksten ned hvis et kort er for innholdsrikt for 4:5-rammen */
+function fitCard(post){
+  post.querySelectorAll('.face').forEach(face => {
+    const inner = face.querySelector('.fit'); if (!inner) return;
+    let s = 1, guard = 0; face.style.setProperty('--s', s);
+    while (inner.scrollHeight > inner.clientHeight + 1 && s > 0.7 && guard++ < 14){
+      s -= 0.03; face.style.setProperty('--s', s.toFixed(2));
+    }
+  });
+}
+function fitAll(root=document){ $$('.post', root).forEach(fitCard); }
+
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+
+// Kort som er godt synlige blir «levende»: bakgrunnen beveger seg og alternativene glir inn
+const liveObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    e.target.classList.toggle('live', e.isIntersecting);
+    if (e.isIntersecting) e.target.classList.add('primed');
+  });
+}, { threshold: 0.55 });
+
+function mount(posts, container){
+  posts.forEach((p, i) => {
+    container.appendChild(p);
+    fitCard(p);
+    liveObs.observe(p);
+    p.style.transitionDelay = (i * 70) + 'ms';
+    revealObs.observe(p);
+    setTimeout(() => { p.style.transitionDelay = ''; }, 1200);
+  });
+}
+
+/* ================= Feed ================= */
+const visibleFeed = () => state.feed.filter(c => state.topics.includes(c.category));
+
+function renderFeed(){
+  const list = $('#feedList'); list.innerHTML = '';
+  const cards = visibleFeed();
+  mount(buildPosts(cards), list);
+  renderFoot();
+  const d = new Date();
+  $('#dateKicker').textContent = 'Utgave · ' + d.toLocaleDateString('nb-NO', { weekday:'long', day:'numeric', month:'long' });
+  $('#issueInfo').innerHTML = `${cards.length} kort<br>${state.topics.length === CATS.length ? 'alle temaer' : state.topics.length + ' temaer'}`;
+}
+
+function renderFoot(){
+  const f = $('#feedFoot');
+  let mode = state.loading ? 'loading' : state.error ? 'error' : state.key ? 'idle' : 'nokey';
+  state.footMode = mode;
+  if (mode === 'loading'){
+    f.innerHTML = `<div class="skel" aria-hidden="true"><span class="pill"></span><i class="t"></i><i class="t2"></i><i class="s"></i><i class="s"></i><i class="s2"></i></div>
+      <div class="skel-label">Redaksjonen skriver nye kort <span class="dots"><span></span><span></span><span></span></span></div>`;
+  } else if (mode === 'error'){
+    f.innerHTML = `<div class="foot-card err"><div class="kicker">Noe gikk galt</div><h3>Ingen nye kort denne gangen</h3><p>${esc(state.error)}</p>
+      <div class="row"><button class="btn" data-act="load">Prøv igjen</button><button class="btn ghost" data-act="settings">Innstillinger</button></div></div>`;
+  } else if (mode === 'nokey'){
+    f.innerHTML = `<div class="foot-card"><div class="kicker">Du har nådd bunnen</div><h3>Bra jobba. Vil du ha mer?</h3>
+      <p>Legg inn en gratis Gemini API-nøkkel, så skriver appen nye, unike kort hver gang du kommer hit.</p>
+      <div class="row"><button class="btn gold" data-act="load">Last inn nye kort</button></div></div>`;
+  } else {
+    f.innerHTML = `<div class="foot-card"><div class="kicker">Slutt på utgaven – nesten</div><h3>Fem nye kort er på vei</h3>
+      <p>Scroll videre, eller trykk under for å hente nye kort om temaene du har valgt.</p>
+      <div class="row"><button class="btn" data-act="load">Last inn nye kort</button></div></div>`;
+  }
+}
+
+const footObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && state.key && !state.loading && !state.error && activeTab === 'feed') loadMore();
+  });
+}, { root: $('#view-feed'), rootMargin: '0px 0px 300px 0px' });
+footObs.observe($('#feedFoot'));
+
+/* ================= Gemini ================= */
+const SCHEMA = {
+  type:'ARRAY',
+  items:{
+    type:'OBJECT',
+    properties:{
+      category:{ type:'STRING', enum:CATS },
+      topic:{ type:'STRING' },
+      title:{ type:'STRING' },
+      body:{ type:'STRING' },
+      fact:{ type:'STRING' },
+      hook:{ type:'OBJECT', properties:{
+        type:{ type:'STRING', enum:['tf','number','which','poll'] },
+        prompt:{ type:'STRING' },
+        options:{ type:'ARRAY', items:{ type:'STRING' } },
+        answerIndex:{ type:'INTEGER' }
+      }, required:['type','prompt','options','answerIndex'] },
+      quiz:{ type:'OBJECT', properties:{
+        question:{ type:'STRING' },
+        options:{ type:'ARRAY', items:{ type:'STRING' } },
+        answerIndex:{ type:'INTEGER' }
+      }, required:['question','options','answerIndex'] }
+    },
+    required:['category','topic','hook','title','body','fact','quiz']
+  }
+};
+
+function buildPrompt(cats, avoid){
+  return `Du er redaktør for et seriøst, men levende norsk læringsmagasin – et sunt alternativ til meningsløs scrolling.
+Skriv nøyaktig 5 nye læringskort på norsk bokmål.
+
+Tillatte kategorier (bruk kun disse, og varier mellom dem): ${cats.join(', ')}.
+
+Krav til hvert kort:
+- category: én av de tillatte kategoriene, skrevet nøyaktig slik.
+- topic: kort emnenøkkel på 1–4 ord som identifiserer emnet (f.eks. «Dunning–Kruger-effekten»).
+- title: fengende, nysgjerrighetsvekkende overskrift, maks 55 tegn, uten punktum, ikke clickbait-løgn.
+- body: forklaring på 3–4 korte setninger, maks 360 tegn totalt. Konkret, presis og lett å forstå.
+- fact: ett konkret, overraskende og etterprøvbart «Visste du at»-poeng som en hel setning (ikke start med «Visste du at»), maks 170 tegn.
+- hook: en «krok» som vises FØR forklaringen og skal få leseren til å stoppe opp og tippe. Den må vekke nysgjerrighet uten å avsløre svaret, og body må inneholde svaret. prompt maks 100 tegn. type er én av:
+  • tf – en overraskende, gjerne kontraintuitiv påstand. options nøyaktig ["Sant","Usant"], answerIndex 0 hvis påstanden er sann, 1 hvis usann. Varier mellom sanne og usanne påstander.
+  • number – «Gjett tallet»: spørsmål om et slående tall eller en mengde fra kortet. 3 korte alternativer (maks 16 tegn hver), answerIndex 0–2.
+  • which – «Hva tror du?»: et spørsmål med et overraskende svar. 3 korte alternativer (maks 45 tegn), answerIndex 0–2.
+  • poll – «Hva mener du?»: kun for filosofiske eller etiske spørsmål uten fasit. 2–3 alternativer, answerIndex -1.
+  Bruk minst tre ulike hook-typer blant de 5 kortene.
+- quiz: question (kort flervalgsspørsmål om kortets innhold, som spør om noe annet enn hooken), options (nøyaktig 3 korte alternativer, maks 60 tegn hver, kun ett riktig), answerIndex (0, 1 eller 2 – varier plasseringen av riktig svar).
+
+Faktasikkerhet er viktigst: bruk kun godt dokumenterte fakta, og unngå tall du er usikker på.
+Velg emner som er helt forskjellige fra hverandre og fra disse tidligere viste emnene (ikke gjenta dem eller lag varianter av dem):
+${avoid.length ? avoid.map(t => '- ' + t).join('\n') : '- (ingen ennå)'}`;
+}
+
+async function fetchCards(){
+  const cats = state.topics.length ? state.topics : CATS;
+  const avoid = state.seen.slice(-150);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  let res;
+  try {
+    res = await fetch(MODEL_URL, {
+      method:'POST',
+      signal: ctrl.signal,
+      headers:{ 'Content-Type':'application/json', 'x-goog-api-key': state.key },
+      body: JSON.stringify({
+        contents:[{ role:'user', parts:[{ text: buildPrompt(cats, avoid) }] }],
+        generationConfig:{
+          responseMimeType:'application/json',
+          responseSchema: SCHEMA,
+          temperature: 1,
+          thinkingConfig:{ thinkingBudget: 0 }
+        }
+      })
+    });
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'Forespørselen tok for lang tid. Sjekk nettet og prøv igjen.' : 'Fikk ikke kontakt med Gemini. Sjekk nettet – eller så blokkerer siden du åpner appen fra eksterne kall.');
+  } finally { clearTimeout(timer); }
+
+  if (!res.ok){
+    let msg = '';
+    try { msg = (await res.json())?.error?.message || ''; } catch {}
+    if (res.status === 400 && /api key/i.test(msg)) throw new Error('API-nøkkelen ser ikke ut til å være gyldig. Sjekk den i innstillingene.');
+    if (res.status === 401 || res.status === 403) throw new Error('Nøkkelen ble avvist av Google. Sjekk at den er riktig og aktiv.');
+    if (res.status === 429) throw new Error('Gratiskvoten er brukt opp for nå. Vent litt og prøv igjen.');
+    if (res.status >= 500) throw new Error('Gemini er overbelastet akkurat nå. Prøv igjen om litt.');
+    throw new Error(msg || `Uventet feil (${res.status}).`);
+  }
+
+  const data = await res.json();
+  const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  if (!text) throw new Error('Svaret fra Gemini var tomt. Prøv igjen.');
+  let arr;
+  try { arr = JSON.parse(text); } catch { throw new Error('Kunne ikke lese svaret fra Gemini. Prøv igjen.'); }
+  if (!Array.isArray(arr)) arr = arr && Array.isArray(arr.cards) ? arr.cards : [];
+  return arr;
+}
+
+function sanitize(raw){
+  const seenSet = new Set(state.seen.map(norm));
+  const titleSet = new Set(state.feed.map(c => norm(c.title)));
+  const out = [];
+  for (const r of raw){
+    if (!r || typeof r !== 'object') continue;
+    const cat = CATS.find(c => c.toLowerCase() === String(r.category||'').toLowerCase().trim());
+    const q = r.quiz || {};
+    const opts = Array.isArray(q.options) ? q.options.map(o => String(o).trim()).filter(Boolean) : [];
+    const ai = Number(q.answerIndex);
+    const ok = cat && r.title && r.body && r.fact && q.question && opts.length === 3 && Number.isInteger(ai) && ai >= 0 && ai <= 2;
+    if (!ok) continue;
+    const topic = String(r.topic || r.title).trim();
+    // Kroken er valgfri: er den ugyldig, vises kortet bare uten den
+    let hook = null; const hk = r.hook || {};
+    const hOpts = Array.isArray(hk.options) ? hk.options.map(o => String(o).trim().slice(0, 70)).filter(Boolean) : [];
+    const hA = Number(hk.answerIndex), hp = String(hk.prompt || '').trim().slice(0, 160);
+    if (hp){
+      if (hk.type === 'tf' && (hA === 0 || hA === 1)) hook = { type:'tf', prompt:hp, options:['Sant','Usant'], answerIndex:hA };
+      else if ((hk.type === 'number' || hk.type === 'which') && hOpts.length === 3 && hA >= 0 && hA <= 2) hook = { type:hk.type, prompt:hp, options:hOpts, answerIndex:hA };
+      else if (hk.type === 'poll' && hOpts.length >= 2 && hOpts.length <= 3) hook = { type:'poll', prompt:hp, options:hOpts, answerIndex:-1 };
+    }
+    if (seenSet.has(norm(topic)) || titleSet.has(norm(r.title))) continue;
+    seenSet.add(norm(topic)); titleSet.add(norm(r.title));
+    state.counter += 1;
+    out.push({
+      id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      n: state.counter,
+      category: cat,
+      topic: topic.slice(0, 80),
+      hook,
+      title: String(r.title).trim().replace(/\.$/, '').slice(0, 90),
+      body: String(r.body).trim().slice(0, 520),
+      fact: String(r.fact).trim().replace(/^visste du at\s*/i, s => '').slice(0, 260),
+      quiz: { question: String(q.question).trim().slice(0, 200), options: opts.map(o => o.slice(0, 90)), answerIndex: ai }
+    });
+  }
+  return out;
+}
+
+async function loadMore(){
+  if (state.loading) return;
+  if (!state.key){ openSheet(); toast('Legg inn en Gemini API-nøkkel for å hente nye kort'); return; }
+  state.loading = true; state.error = ''; renderFoot();
+  try {
+    const raw = await fetchCards();
+    const cards = sanitize(raw);
+    if (!cards.length) throw new Error('Fikk bare kort om emner du allerede har sett. Prøv igjen.');
+    state.feed.push(...cards);
+    state.seen.push(...cards.map(c => c.topic));
+    persist.feed(); persist.seen(); persist.counter();
+    const visible = cards.filter(c => state.topics.includes(c.category));
+    mount(buildPosts(visible), $('#feedList'));
+    $('#issueInfo').innerHTML = `${visibleFeed().length} kort<br>${state.topics.length === CATS.length ? 'alle temaer' : state.topics.length + ' temaer'}`;
+    toast(`${cards.length} nye kort er klare`);
+    renderTopics();
+  } catch (e) {
+    state.error = e.message || 'Ukjent feil.';
+  } finally {
+    state.loading = false; renderFoot();
+  }
+}
+
+/* ================= Interaksjoner på kort ================= */
+function burst(post, x, y){
+  const card = post.querySelector('.back');
+  const r = card.getBoundingClientRect();
+  const px = x == null ? r.width / 2 : x - r.left;
+  const py = y == null ? r.height / 2 : y - r.top;
+  const flash = document.createElement('div'); flash.className = 'flash';
+  flash.style.setProperty('--x', px + 'px'); flash.style.setProperty('--y', py + 'px');
+  const ring = document.createElement('div'); ring.className = 'ring'; ring.style.left = px + 'px'; ring.style.top = py + 'px';
+  const stamp = document.createElement('div'); stamp.className = 'stamp'; stamp.innerHTML = '<span>Lært.</span>';
+  stamp.style.left = Math.min(Math.max(px, r.width * .22), r.width * .78) + 'px';
+  stamp.style.top = Math.min(Math.max(py, r.height * .2), r.height * .8) + 'px';
+  card.append(flash, ring, stamp);
+  setTimeout(() => { flash.remove(); ring.remove(); stamp.remove(); }, 1250);
+}
+
+function learn(id, x, y){
+  const card = findCard(id); if (!card) return;
+  if (card.hook && !state.guesses[id]) guess(id, -1, true);
+  const posts = $$(`.post[data-id="${CSS.escape(id)}"]`);
+  if (state.learned[id]){
+    posts.forEach(p => burst(p, x, y));
+    toast('Allerede lært – godt repetert');
+    return;
+  }
+  const today = dayStr(), s = state.stats;
+  state.learned[id] = { d: today, c: card.category };
+  s.days[today] = (s.days[today] || 0) + 1;
+  s.total += 1;
+  if (s.last !== today){
+    s.streak = (s.last === daysAgo(1)) ? s.streak + 1 : 1;
+    s.last = today;
+  }
+  s.best = Math.max(s.best || 0, s.streak);
+  // rydd gamle dager (behold ~120 dager)
+  const cutoff = daysAgo(120);
+  Object.keys(s.days).forEach(d => { if (d < cutoff) delete s.days[d]; });
+  persist.learned(); persist.stats();
+
+  posts.forEach(p => {
+    p.classList.add('learned');
+    const b = p.querySelector('.act.learn'); b.classList.add('on'); b.setAttribute('aria-pressed','true');
+    burst(p, x, y);
+  });
+  vibrate(14);
+  updateHeader(true);
+  if (s.days[today] === DAILY_GOAL) setTimeout(() => toast(`Dagsmålet er nådd: ${DAILY_GOAL} kort i dag`), 900);
+}
+
+function toggleSave(id){
+  const card = findCard(id); if (!card) return;
+  const on = !state.saved[id];
+  if (on) state.saved[id] = Object.assign({}, card, { savedAt: Date.now() });
+  else delete state.saved[id];
+  persist.saved();
+  $$(`.post[data-id="${CSS.escape(id)}"] .act.save`).forEach(b => {
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', on ? 'Fjern bokmerke' : 'Lagre kort');
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  });
+  vibrate(8);
+  toast(on ? 'Lagret i arkivet ditt' : 'Fjernet fra lagret');
+  updateBadge();
+  if (!on && activeTab === 'saved'){
+    const p = $(`#savedList .post[data-id="${CSS.escape(id)}"]`);
+    if (p){ p.classList.add('removing'); setTimeout(renderSaved, 340); }
+  } else if (on) {
+    savedDirty = true;
+  }
+}
+
+/* Gjett før du leser: svar på kroken, så snur kortet seg */
+const COMBO_MSG = { 3:'3 riktige på rad – magefølelsen er skarp', 5:'5 på rad! Du er i flytsonen', 10:'10 på rad. Imponerende.' };
+function guess(id, i, skipped){
+  if (state.guesses[id]) return;
+  const card = findCard(id); const h = card && card.hook; if (!h) return;
+  const r = skipped ? 'skip' : h.type === 'poll' ? 'poll' : (i === h.answerIndex ? 'ok' : 'no');
+  state.guesses[id] = { i, r };
+  const s = state.stats;
+  if (r === 'ok' || r === 'no'){
+    s.gTotal = (s.gTotal || 0) + 1;
+    if (r === 'ok'){ s.gRight = (s.gRight || 0) + 1; s.combo = (s.combo || 0) + 1; s.bestCombo = Math.max(s.bestCombo || 0, s.combo); }
+    else s.combo = 0;
+    persist.stats();
+  }
+  persist.guesses();
+
+  $$(`.post[data-id="${CSS.escape(id)}"]`).forEach(post => {
+    const front = post.querySelector('.front');
+    const slot = post.querySelector('.verdict-slot'); if (slot) slot.innerHTML = verdictHTML(card);
+    const flip = () => {
+      post.classList.add('revealed','flipping');
+      if (front) front.setAttribute('aria-hidden','true');
+      post.querySelector('.back').setAttribute('aria-hidden','false');
+      fitCard(post);
+      setTimeout(() => post.classList.remove('flipping'), 950);
+    };
+    if (skipped || !front){ flip(); return; }
+    front.classList.add('answered');
+    $$('.hopt', front).forEach((o, k) => {
+      if (r === 'poll') o.classList.add(k === i ? 'picked' : 'dim');
+      else if (k === h.answerIndex) o.classList.add('right');
+      else if (k === i) o.classList.add('wrong');
+      else o.classList.add('dim');
+    });
+    const fb = front.querySelector('.hook-fb');
+    const word = r === 'ok' ? 'Riktig!' : r === 'no' ? 'Bom!' : 'Notert.';
+    const sub = r === 'ok' ? ((s.combo || 0) > 1 ? `${s.combo} på rad` : 'her kommer hvorfor')
+              : r === 'no' ? 'nå blir det interessant' : 'se hva tenkerne sier';
+    fb.className = 'hook-fb fb-' + r;
+    fb.innerHTML = `<div><b>${word}</b><small>${sub}</small></div>`;
+    void fb.offsetWidth; fb.classList.add('show');
+    setTimeout(flip, 1100);
+  });
+  if (r === 'ok') vibrate(12); else if (r === 'no') vibrate([20, 40, 20]); else vibrate(8);
+  if (r === 'ok' && COMBO_MSG[s.combo]) setTimeout(() => toast(COMBO_MSG[s.combo]), 1300);
+}
+
+function openQuiz(post){
+  if (!post.classList.contains('revealed')){
+    guess(post.dataset.id, -1, true);
+    setTimeout(() => openQuiz(post), 750);
+    return;
+  }
+  const isOpen = post.classList.toggle('quiz-open');
+  post.querySelector('.quiz').setAttribute('aria-hidden', !isOpen);
+  post.querySelector('.act.quizbtn').classList.toggle('on', isOpen);
+  if (isOpen) resetQuiz(post);
+}
+function closeQuiz(post){
+  post.classList.remove('quiz-open');
+  post.querySelector('.quiz').setAttribute('aria-hidden','true');
+  post.querySelector('.act.quizbtn').classList.remove('on');
+}
+function resetQuiz(post){
+  const qz = post.querySelector('.quiz');
+  qz.classList.remove('done');
+  $$('.opt', qz).forEach(o => o.classList.remove('right','wrong','dim'));
+  qz.querySelector('.quiz-fb').className = 'quiz-fb';
+  qz.querySelector('.quiz-fb').innerHTML = '';
+}
+function answer(post, i){
+  const qz = post.querySelector('.quiz');
+  if (qz.classList.contains('done')) return;
+  const card = findCard(post.dataset.id); if (!card) return;
+  const right = card.quiz.answerIndex;
+  qz.classList.add('done');
+  const opts = $$('.opt', qz);
+  opts.forEach((o, k) => {
+    if (k === right) o.classList.add('right');
+    else if (k === i) o.classList.add('wrong');
+    else o.classList.add('dim');
+  });
+  const ok = i === right;
+  state.stats.qTotal += 1; if (ok) state.stats.qRight += 1; persist.stats();
+  const fb = qz.querySelector('.quiz-fb');
+  fb.className = 'quiz-fb ' + (ok ? 'fb-ok' : 'fb-no');
+  fb.innerHTML = ok
+    ? `<div><strong>Riktig.</strong><br>${state.learned[card.id] ? 'Det satt!' : 'Dobbelttrykk på kortet eller trykk «Lært» for å telle det.'}</div>`
+    : `<div><strong>Ikke helt.</strong><br>Riktig svar er ${'ABC'[right]}: ${esc(card.quiz.options[right])}</div>`;
+  vibrate(ok ? 10 : [20, 40, 20]);
+}
+
+/* Delegerte hendelser for alle kortlister */
+function bindList(el){
+  el.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const post = btn.closest('.post');
+    const act = btn.dataset.act;
+    if (act === 'load') return loadMore();
+    if (act === 'settings') return openSheet();
+    if (!post) return;
+    const id = post.dataset.id;
+    if (act === 'learn') learn(id);
+    else if (act === 'save') toggleSave(id);
+    else if (act === 'quiz') openQuiz(post);
+    else if (act === 'quiz-close') closeQuiz(post);
+    else if (act === 'answer') answer(post, Number(btn.dataset.i));
+    else if (act === 'guess') guess(id, Number(btn.dataset.i));
+    else if (act === 'skip') guess(id, -1, true);
+  });
+
+  // Dobbelttrykk (fungerer for både mus og berøring, uten zoom)
+  let last = { t:0, x:0, y:0, id:null }, down = null;
+  el.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY }; });
+  el.addEventListener('pointerup', e => {
+    const card = e.target.closest('.back'); if (!card || e.target.closest('.quiz')) return;
+    if (!card.closest('.post').classList.contains('revealed')) return;
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;
+    const post = card.closest('.post');
+    const now = performance.now();
+    if (last.id === post.dataset.id && now - last.t < 340 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40){
+      learn(post.dataset.id, e.clientX, e.clientY);
+      last = { t:0, x:0, y:0, id:null };
+    } else {
+      last = { t:now, x:e.clientX, y:e.clientY, id:post.dataset.id };
+    }
+  });
+  el.addEventListener('dblclick', e => { if (e.target.closest('.face')) e.preventDefault(); });
+}
+
+/* ================= Temaer ================= */
+function renderTopics(){
+  const counts = {}; state.feed.forEach(c => counts[c.category] = (counts[c.category] || 0) + 1);
+  $('#topicGrid').innerHTML = CATS.map(c => {
+    const th = THEME[c], on = state.topics.includes(c);
+    return `<button class="topic${on ? ' on' : ''}" data-cat="${esc(c)}" style="--a:${th.a};--b:${th.b}" aria-pressed="${on}">
+      <span class="tg" aria-hidden="true">${th.g}</span>
+      <span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span><span class="nm">${esc(c)}</span><br><span class="ct">${counts[c] || 0} kort i feeden</span></span>
+    </button>`;
+  }).join('');
+  $('#sheetChips').innerHTML = CATS.map(c => {
+    const th = THEME[c], on = state.topics.includes(c);
+    return `<button class="chip${on ? ' on' : ''}" data-cat="${esc(c)}" style="--a:${th.a};--b:${th.b}" aria-pressed="${on}"><i></i>${esc(c)}</button>`;
+  }).join('');
+  $('#topicNote').innerHTML = state.key
+    ? `<b>AI-strømmen er på.</b> Når du scroller til bunnen av feeden, skriver Gemini fem nye kort innenfor temaene du har valgt – aldri om emner du allerede har sett.`
+    : `<b>Tips:</b> Legg inn en gratis Gemini API-nøkkel via tannhjulet øverst, så får du en uendelig strøm av nye kort innenfor disse temaene.`;
+}
+
+function toggleTopic(cat){
+  const on = state.topics.includes(cat);
+  if (on && state.topics.length === 1){ toast('Velg minst ett tema'); return; }
+  state.topics = on ? state.topics.filter(c => c !== cat) : CATS.filter(c => c === cat || state.topics.includes(c));
+  persist.topics(); vibrate(6);
+  renderTopics(); feedDirty = true;
+  state.error = '';
+}
+
+$('#topicGrid').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) toggleTopic(b.dataset.cat); });
+$('#sheetChips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) toggleTopic(b.dataset.cat); });
+$('#allTopics').addEventListener('click', () => { state.topics = CATS.slice(); persist.topics(); renderTopics(); feedDirty = true; toast('Alle temaer valgt'); });
+$('#toFeed').addEventListener('click', () => switchTab('feed'));
+
+/* ================= Lagret ================= */
+let savedDirty = true;
+function renderSaved(){
+  savedDirty = false;
+  const list = $('#savedList');
+  const cards = Object.values(state.saved).sort((a,b) => (b.savedAt||0) - (a.savedAt||0));
+  $('#savedKicker').textContent = cards.length ? `Ditt arkiv · ${cards.length} kort` : 'Ditt arkiv';
+  if (!cards.length){
+    list.innerHTML = `<div class="empty"><div class="big">“ ”</div><h3>Ingenting her ennå</h3><p>Trykk på bokmerket under et kort for å ta vare på det. Det blir liggende her, også når du lukker appen.</p></div>`;
+    return;
+  }
+  list.innerHTML = '';
+  mount(buildPosts(cards), list);
+}
+function updateBadge(){ const n = Object.keys(state.saved).length; $('#savedBadge').textContent = n ? (n > 99 ? '99+' : n) : ''; }
+
+/* ================= Fremgang ================= */
+function renderProgress(){
+  const s = state.stats, today = s.days[dayStr()] || 0;
+  const pct = Math.min(1, today / DAILY_GOAL);
+  const C = 2 * Math.PI * 56;
+  const streak = currentStreak();
+  const quizPct = s.qTotal ? Math.round(s.qRight / s.qTotal * 100) : null;
+  const gutPct = s.gTotal ? Math.round((s.gRight || 0) / s.gTotal * 100) : null;
+  const msg = today === 0 ? 'Ett kort er nok til å holde streaken i live.'
+    : today < DAILY_GOAL ? `${DAILY_GOAL - today} kort igjen til dagsmålet.`
+    : 'Dagsmålet er nådd. Hjernen takker.';
+
+  const week = [];
+  for (let i = 6; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    week.push({ k: dayStr(d), n: s.days[dayStr(d)] || 0, lbl: d.toLocaleDateString('nb-NO', { weekday:'short' }).replace('.','').slice(0,3), today: i === 0 });
+  }
+  const max = Math.max(DAILY_GOAL, ...week.map(w => w.n));
+
+  const perCat = {}; Object.values(state.learned).forEach(l => perCat[l.c] = (perCat[l.c] || 0) + 1);
+  const catMax = Math.max(1, ...CATS.map(c => perCat[c] || 0));
+
+  $('#progressBody').innerHTML = `
+    <div class="hero">
+      <div class="ringwrap">
+        <svg width="132" height="132" viewBox="0 0 132 132">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#c58b4a"/></linearGradient></defs>
+          <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>
+          <circle class="ring-fg" cx="66" cy="66" r="56" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+        </svg>
+        <div class="val"><div><b>${today}</b><small>av ${DAILY_GOAL} i dag</small></div></div>
+      </div>
+      <div>
+        <div class="kicker">${new Date().toLocaleDateString('nb-NO', { weekday:'long', day:'numeric', month:'long' })}</div>
+        <h3>${today >= DAILY_GOAL ? 'Skarpt i dag.' : today ? 'God flyt.' : 'Klar for dagens første?'}</h3>
+        <p>${msg}</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat flame"><div class="kicker">Streak</div><b>${streak}<sup>${streak === 1 ? 'DAG' : 'DAGER'}</sup></b><span>${streak ? 'på rad' : 'start en ny i dag'}</span></div>
+      <div class="stat"><div class="kicker">Totalt</div><b>${s.total}</b><span>kort lært</span></div>
+      <div class="stat"><div class="kicker">Beste</div><b>${s.best || 0}<sup>${(s.best || 0) === 1 ? 'DAG' : 'DAGER'}</sup></b><span>lengste streak</span></div>
+      <div class="stat"><div class="kicker">Quiz</div><b>${quizPct === null ? '–' : quizPct + '<sup>%</sup>'}</b><span>${s.qTotal ? `${s.qRight} av ${s.qTotal} riktige` : 'ingen svar ennå'}</span></div>
+      <div class="stat"><div class="kicker">Magefølelse</div><b>${gutPct === null ? '–' : gutPct + '<sup>%</sup>'}</b><span>${s.gTotal ? `${s.gRight || 0} av ${s.gTotal} gjetninger` : 'gjett før du leser'}</span></div>
+      <div class="stat flame"><div class="kicker">Beste combo</div><b>${s.bestCombo || 0}</b><span>riktige gjetninger på rad</span></div>
+    </div>
+    <div class="section-h"><h4>Siste sju dager</h4><span class="kicker">mål ${DAILY_GOAL}/dag</span></div>
+    <div class="week">${week.map((w, i) => `
+      <div class="bar${w.today ? ' today' : ''}">
+        <div class="col${w.n ? ' has' : ''}" style="height:${Math.max(4, w.n / max * 100)}%;animation-delay:${i * 60}ms">${w.n ? `<em>${w.n}</em>` : ''}</div>
+        <span class="d">${esc(w.lbl)}</span>
+      </div>`).join('')}
+    </div>
+    <div class="section-h"><h4>Per tema</h4><span class="kicker">alle tider</span></div>
+    <div class="cats">${CATS.map((c, i) => {
+      const n = perCat[c] || 0, th = THEME[c];
+      return `<div class="cat-row" style="--a:${th.a};--b:${th.b}"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${n / catMax * 100}%;animation-delay:${i * 70}ms"></div></div><span class="n">${n}</span></div>`;
+    }).join('')}</div>`;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const fg = $('#progressBody .ring-fg'); if (fg) fg.style.strokeDashoffset = C * (1 - pct);
+  }));
+}
+
+function updateHeader(bump){
+  $('#todayCount').textContent = state.stats.days[dayStr()] || 0;
+  if (bump){ const p = $('#todayPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); setTimeout(() => p.classList.remove('bump'), 900); }
+  $('#gearBtn').classList.toggle('has-dot', !state.key);
+}
+
+/* ================= Faner + sveip ================= */
+const TABS = ['feed','topics','saved','progress'];
+let activeTab = 'feed', feedDirty = false;
+
+function switchTab(name){
+  if (name === activeTab){
+    const v = $(`#view-${name}`); v.scrollTo({ top:0, behavior:'smooth' }); return;
+  }
+  const from = TABS.indexOf(activeTab), to = TABS.indexOf(name);
+  const dir = to > from ? 1 : -1;
+  const prev = $(`#view-${activeTab}`), next = $(`#view-${name}`);
+  prev.style.setProperty('--dx', (-dir * 28) + 'px');
+  next.style.setProperty('--dx', (dir * 28) + 'px');
+  // sørg for at startposisjonen er satt før animasjonen
+  next.style.transition = 'none'; next.classList.remove('active'); void next.offsetWidth; next.style.transition = '';
+  prev.classList.remove('active'); next.classList.add('active');
+  activeTab = name;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $('#navInd').style.setProperty('--i', to);
+  vibrate(5);
+  if (name === 'feed' && feedDirty){ feedDirty = false; renderFeed(); }
+  if (name === 'saved' && savedDirty) renderSaved();
+  if (name === 'progress') renderProgress();
+  if (name === 'topics') renderTopics();
+  if (name === 'saved' || name === 'feed') requestAnimationFrame(() => fitAll(next));
+}
+$('#nav').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) switchTab(t.dataset.tab); });
+
+// Horisontalt sveip mellom faner
+(() => {
+  let sx = 0, sy = 0, st = 0, tracking = false;
+  const views = $('#views');
+  views.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || e.target.closest('.quiz, input')) { tracking = false; return; }
+    tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive:true });
+  views.addEventListener('touchend', e => {
+    if (!tracking) return; tracking = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - st < 600){
+      const i = TABS.indexOf(activeTab) + (dx < 0 ? 1 : -1);
+      if (i >= 0 && i < TABS.length) switchTab(TABS[i]);
+    }
+  }, { passive:true });
+})();
+
+/* ================= Innstillinger ================= */
+function openSheet(){
+  $('#keyInput').value = state.key; $('#keyInput').type = 'password';
+  renderTopics();
+  $('#scrim').classList.add('open'); $('#sheet').classList.add('open');
+  setTimeout(() => { if (!state.key) $('#keyInput').focus({ preventScroll:true }); }, 450);
+}
+function closeSheet(){ $('#scrim').classList.remove('open'); $('#sheet').classList.remove('open'); $('#keyInput').blur(); if (feedDirty && activeTab === 'feed'){ feedDirty = false; renderFeed(); } }
+$('#gearBtn').addEventListener('click', openSheet);
+$('#scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('#keyToggle').addEventListener('click', () => { const i = $('#keyInput'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#saveSettings').addEventListener('click', () => {
+  const v = $('#keyInput').value.trim();
+  const changed = v !== state.key;
+  state.key = v; LS.set('key', v);
+  if (changed) state.error = '';
+  closeSheet(); updateHeader(); renderTopics(); renderFoot();
+  toast(v ? 'Lagret. Scroll til bunnen for nye kort' : 'Lagret');
+});
+$('#clearKey').addEventListener('click', () => {
+  state.key = ''; LS.set('key', ''); $('#keyInput').value = ''; state.error = '';
+  updateHeader(); renderFoot(); renderTopics(); toast('Nøkkelen er fjernet');
+});
+$('#resetAll').addEventListener('click', () => {
+  // Nettlesere i innebygde visninger kan blokkere confirm(), så vi bruker to trykk i stedet
+  const b = $('#resetAll');
+  if (!b.dataset.armed){
+    b.dataset.armed = '1'; b.textContent = 'Trykk én gang til for å slette alt';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Nullstill all fremgang og lagrede kort'; }, 4000);
+    return;
+  }
+  ['feed','saved','learned','stats','seen','counter','guesses'].forEach(k => localStorage.removeItem(K(k)));
+  location.reload();
+});
+
+/* Sveip ned for å lukke arket */
+(() => {
+  const sh = $('#sheet'); let y0 = null, dy = 0;
+  sh.addEventListener('touchstart', e => { if (sh.scrollTop <= 0 && !e.target.closest('input')) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, { passive:true });
+  sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translate(-50%, ${dy}px)`; }, { passive:true });
+  sh.addEventListener('touchend', () => { if (y0 === null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 110) closeSheet(); y0 = null; });
+})();
+
+/* ================= Oppstart ================= */
+bindList($('#feedList'));
+bindList($('#feedFoot'));
+bindList($('#savedList'));
+renderFeed();
+renderTopics();
+updateBadge();
+updateHeader();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAll());
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => fitAll(), 150); });
+// Oppdater «i dag» hvis appen står åpen over midnatt
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ updateHeader(); if (activeTab === 'progress') renderProgress(); } });
+})();
+</script>
+</body>
+</html>
